@@ -10,11 +10,17 @@ namespace ProjectIssueTracker.api.Data
             var roleManager = serviceProvider.GetRequiredService<RoleManager<Role>>();
             var userManager = serviceProvider.GetRequiredService<UserManager<AppUser>>();
 
-            string superAdminRoleName = "SuperAdmin";
-            if (!await roleManager.RoleExistsAsync(superAdminRoleName))
+            string[] defaultRoles = { "SuperAdmin", "Leader", "Administrator", "Member" };
+
+            foreach (var roleName in defaultRoles)
             {
-                await roleManager.CreateAsync(new Role { Name = superAdminRoleName });
+                if (!await roleManager.RoleExistsAsync(roleName))
+                {
+                    await roleManager.CreateAsync(new Role { Name = roleName });
+                }
             }
+
+            string superAdminRoleName = "SuperAdmin";
 
             string superAdminEmail = "superadmin@system.com";
             var superAdminUser = await userManager.FindByEmailAsync(superAdminEmail);

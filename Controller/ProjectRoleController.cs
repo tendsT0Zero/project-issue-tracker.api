@@ -1,3 +1,4 @@
+using System.Security.Claims;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using ProjectIssueTracker.api.DTOs.ProjectRole;
@@ -22,7 +23,10 @@ namespace ProjectIssueTracker.api.Controller
         {
             if (!ModelState.IsValid) return BadRequest(ModelState);
 
-            var result = await _projectRoleService.AssignRoleAsync(dto);
+            var userIdString = User.FindFirstValue(ClaimTypes.NameIdentifier);
+            if (!int.TryParse(userIdString, out int requesterUserId)) return Unauthorized();
+
+            var result = await _projectRoleService.AssignRoleAsync(dto, requesterUserId);
             if (!result.IsSuccess) return BadRequest(result);
 
             return Ok(result);
@@ -36,7 +40,10 @@ namespace ProjectIssueTracker.api.Controller
                 return BadRequest("Invalid parameters.");
             }
 
-            var result = await _projectRoleService.RemoveRoleAsync(projectId, userId, roleName);
+            var userIdString = User.FindFirstValue(ClaimTypes.NameIdentifier);
+            if (!int.TryParse(userIdString, out int requesterUserId)) return Unauthorized();
+
+            var result = await _projectRoleService.RemoveRoleAsync(projectId, userId, roleName, requesterUserId);
             if (!result.IsSuccess) return BadRequest(result);
 
             return Ok(result);

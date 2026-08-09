@@ -7,6 +7,7 @@ using Microsoft.OpenApi.Models;
 using ProjectIssueTracker.api.Data;
 using ProjectIssueTracker.api.Models;
 using ProjectIssueTracker.api.Services.Auth;
+using ProjectIssueTracker.api.Services.Project;
 using ProjectIssueTracker.api.Services.ProjectRole;
 
 var builder = WebApplication.CreateBuilder(args);
@@ -19,6 +20,7 @@ builder.Services.AddDbContext<AppDbContext>(options =>
 
 builder.Services.AddScoped<IAuthService, AuthService>();
 builder.Services.AddScoped<IProjectRoleService, ProjectRoleService>();
+builder.Services.AddScoped<IProjectService, ProjectService>();
 
 builder.Services.AddIdentityCore<AppUser>(options => options.SignIn.RequireConfirmedAccount = false)
     .AddRoles<Role>()
