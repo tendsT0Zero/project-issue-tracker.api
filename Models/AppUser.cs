@@ -11,5 +11,9 @@ namespace ProjectIssueTracker.api.Models
         public ICollection<UserProjectRole>? UserProjectRoles { get; set; }
         public ICollection<Issue>? ReportedIssues { get; set; } 
         public ICollection<Issue>? AssignedIssues { get; set; }
+
+        // Token properties
+        public string? RefreshToken { get; set; }
+        public DateTime? RefreshTokenExpiryTime { get; set; }
     }
 }
