@@ -16,6 +16,9 @@ namespace ProjectIssueTracker.api.DTOs.Auth
         public string Username { get; set; } = string.Empty;
 
         [Required]
+        public string FullName { get; set; } = string.Empty;
+
+        [Required]
         public int EmployeeId { get; set; }
 
         [Required]

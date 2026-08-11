@@ -32,8 +32,9 @@ namespace ProjectIssueTracker.api.Services.Auth
 
                 var user = new AppUser
                 {
-                    Email = dto.Email,
                     UserName = dto.Username,
+                    FullName = dto.FullName,
+                    Email = dto.Email,
                     EmployeeId = dto.EmployeeId,
                     TelegramUsername = dto.TelegramUsername
                 };
