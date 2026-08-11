@@ -24,17 +24,47 @@ namespace ProjectIssueTracker.api.Migrations
 
             modelBuilder.Entity("AppUserIssue", b =>
                 {
-                    b.Property<int>("AssignedIssuesId")
-                        .HasColumnType("int");
-
                     b.Property<int>("AssigneesId")
                         .HasColumnType("int");
 
-                    b.HasKey("AssignedIssuesId", "AssigneesId");
+                    b.Property<int>("IssueId")
+                        .HasColumnType("int");
 
-                    b.HasIndex("AssigneesId");
+                    b.HasKey("AssigneesId", "IssueId");
 
-                    b.ToTable("AppUserIssue");
+                    b.HasIndex("IssueId");
+
+                    b.ToTable("IssueAssignees", (string)null);
+                });
+
+            modelBuilder.Entity("AppUserIssue1", b =>
+                {
+                    b.Property<int>("Issue1Id")
+                        .HasColumnType("int");
+
+                    b.Property<int>("MentionedUsersId")
+                        .HasColumnType("int");
+
+                    b.HasKey("Issue1Id", "MentionedUsersId");
+
+                    b.HasIndex("MentionedUsersId");
+
+                    b.ToTable("IssueMentionedUsers", (string)null);
+                });
+
+            modelBuilder.Entity("AppUserProject", b =>
+                {
+                    b.Property<int>("ProjectId")
+                        .HasColumnType("int");
+
+                    b.Property<int>("ProjectMembersId")
+                        .HasColumnType("int");
+
+                    b.HasKey("ProjectId", "ProjectMembersId");
+
+                    b.HasIndex("ProjectMembersId");
+
+                    b.ToTable("ProjectMembers", (string)null);
                 });
 
             modelBuilder.Entity("Microsoft.AspNetCore.Identity.IdentityRoleClaim<int>", b =>
@@ -155,6 +185,10 @@ namespace ProjectIssueTracker.api.Migrations
                         .IsConcurrencyToken()
                         .HasColumnType("nvarchar(max)");
 
+                    b.Property<string>("Designation")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
+
                     b.Property<string>("Email")
                         .HasMaxLength(256)
                         .HasColumnType("nvarchar(256)");
@@ -164,6 +198,10 @@ namespace ProjectIssueTracker.api.Migrations
 
                     b.Property<int>("EmployeeId")
                         .HasColumnType("int");
+
+                    b.Property<string>("FullName")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
 
                     b.Property<bool>("LockoutEnabled")
                         .HasColumnType("bit");
@@ -229,6 +267,9 @@ namespace ProjectIssueTracker.api.Migrations
 
                     SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
 
+                    b.Property<DateTime?>("Created")
+                        .HasColumnType("datetime2");
+
                     b.Property<string>("Description")
                         .IsRequired()
                         .HasColumnType("nvarchar(max)");
@@ -236,12 +277,27 @@ namespace ProjectIssueTracker.api.Migrations
                     b.Property<int>("ProjectId")
                         .HasColumnType("int");
 
+                    b.Property<string>("RefLink")
+                        .HasColumnType("nvarchar(max)");
+
                     b.Property<int>("ReporterId")
+                        .HasColumnType("int");
+
+                    b.Property<int>("Severity")
+                        .HasColumnType("int");
+
+                    b.Property<int>("Status")
                         .HasColumnType("int");
 
                     b.Property<string>("Title")
                         .IsRequired()
                         .HasColumnType("nvarchar(max)");
+
+                    b.Property<DateTime?>("Updated")
+                        .HasColumnType("datetime2");
+
+                    b.Property<int?>("UpdatedById")
+                        .HasColumnType("int");
 
                     b.HasKey("Id");
 
@@ -249,7 +305,45 @@ namespace ProjectIssueTracker.api.Migrations
 
                     b.HasIndex("ReporterId");
 
+                    b.HasIndex("UpdatedById");
+
                     b.ToTable("Issues");
+                });
+
+            modelBuilder.Entity("ProjectIssueTracker.api.Models.IssueHistory", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
+
+                    b.Property<string>("Action")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<DateTime>("CreatedAt")
+                        .HasColumnType("datetime2");
+
+                    b.Property<int>("IssueId")
+                        .HasColumnType("int");
+
+                    b.Property<string>("NewValue")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("OldValue")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<int>("UserId")
+                        .HasColumnType("int");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("IssueId");
+
+                    b.HasIndex("UserId");
+
+                    b.ToTable("IssueHistories");
                 });
 
             modelBuilder.Entity("ProjectIssueTracker.api.Models.Project", b =>
@@ -261,10 +355,9 @@ namespace ProjectIssueTracker.api.Migrations
                     SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
 
                     b.Property<string>("Description")
-                        .IsRequired()
                         .HasColumnType("nvarchar(max)");
 
-                    b.Property<string>("Name")
+                    b.Property<string>("Title")
                         .IsRequired()
                         .HasColumnType("nvarchar(max)");
 
@@ -325,15 +418,45 @@ namespace ProjectIssueTracker.api.Migrations
 
             modelBuilder.Entity("AppUserIssue", b =>
                 {
+                    b.HasOne("ProjectIssueTracker.api.Models.AppUser", null)
+                        .WithMany()
+                        .HasForeignKey("AssigneesId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
                     b.HasOne("ProjectIssueTracker.api.Models.Issue", null)
                         .WithMany()
-                        .HasForeignKey("AssignedIssuesId")
+                        .HasForeignKey("IssueId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+                });
+
+            modelBuilder.Entity("AppUserIssue1", b =>
+                {
+                    b.HasOne("ProjectIssueTracker.api.Models.Issue", null)
+                        .WithMany()
+                        .HasForeignKey("Issue1Id")
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired();
 
                     b.HasOne("ProjectIssueTracker.api.Models.AppUser", null)
                         .WithMany()
-                        .HasForeignKey("AssigneesId")
+                        .HasForeignKey("MentionedUsersId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+                });
+
+            modelBuilder.Entity("AppUserProject", b =>
+                {
+                    b.HasOne("ProjectIssueTracker.api.Models.Project", null)
+                        .WithMany()
+                        .HasForeignKey("ProjectId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.HasOne("ProjectIssueTracker.api.Models.AppUser", null)
+                        .WithMany()
+                        .HasForeignKey("ProjectMembersId")
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired();
                 });
@@ -392,7 +515,7 @@ namespace ProjectIssueTracker.api.Migrations
             modelBuilder.Entity("ProjectIssueTracker.api.Models.Issue", b =>
                 {
                     b.HasOne("ProjectIssueTracker.api.Models.Project", "Project")
-                        .WithMany("Issues")
+                        .WithMany()
                         .HasForeignKey("ProjectId")
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired();
@@ -403,9 +526,35 @@ namespace ProjectIssueTracker.api.Migrations
                         .OnDelete(DeleteBehavior.Restrict)
                         .IsRequired();
 
+                    b.HasOne("ProjectIssueTracker.api.Models.AppUser", "UpdatedBy")
+                        .WithMany()
+                        .HasForeignKey("UpdatedById")
+                        .OnDelete(DeleteBehavior.SetNull);
+
                     b.Navigation("Project");
 
                     b.Navigation("Reporter");
+
+                    b.Navigation("UpdatedBy");
+                });
+
+            modelBuilder.Entity("ProjectIssueTracker.api.Models.IssueHistory", b =>
+                {
+                    b.HasOne("ProjectIssueTracker.api.Models.Issue", "Issue")
+                        .WithMany()
+                        .HasForeignKey("IssueId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.HasOne("ProjectIssueTracker.api.Models.AppUser", "User")
+                        .WithMany()
+                        .HasForeignKey("UserId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.Navigation("Issue");
+
+                    b.Navigation("User");
                 });
 
             modelBuilder.Entity("ProjectIssueTracker.api.Models.UserProjectRole", b =>
@@ -444,8 +593,6 @@ namespace ProjectIssueTracker.api.Migrations
 
             modelBuilder.Entity("ProjectIssueTracker.api.Models.Project", b =>
                 {
-                    b.Navigation("Issues");
-
                     b.Navigation("UserProjectRoles");
                 });
 
