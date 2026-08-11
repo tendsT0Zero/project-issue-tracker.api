@@ -12,6 +12,7 @@ namespace ProjectIssueTracker.api.Data
 
         public DbSet<Project> Projects { get; set; }
         public DbSet<Issue> Issues { get; set; }
+        public DbSet<IssueHistory> IssueHistories { get; set; }
         public DbSet<UserProjectRole> UserProjectRoles { get; set; }
 
         protected override void OnModelCreating(ModelBuilder builder)
@@ -44,6 +45,38 @@ namespace ProjectIssueTracker.api.Data
                 .HasOne(i => i.Reporter)
                 .WithMany(u => u.ReportedIssues)
                 .HasForeignKey(i => i.ReporterId)
+                .OnDelete(DeleteBehavior.Restrict);
+
+            builder.Entity<Issue>()
+                .HasMany(i => i.Assignees)
+                .WithMany()
+                .UsingEntity(j => j.ToTable("IssueAssignees"));
+
+            builder.Entity<Issue>()
+                .HasMany(i => i.MentionedUsers)
+                .WithMany()
+                .UsingEntity(j => j.ToTable("IssueMentionedUsers"));
+
+            builder.Entity<Issue>()
+                .HasOne(i => i.UpdatedBy)
+                .WithMany()
+                .OnDelete(DeleteBehavior.SetNull);
+
+            builder.Entity<Project>()
+                .HasMany(p => p.ProjectMembers)
+                .WithMany()
+                .UsingEntity(j => j.ToTable("ProjectMembers"));
+
+            builder.Entity<IssueHistory>()
+                .HasOne(ih => ih.Issue)
+                .WithMany()
+                .HasForeignKey(ih => ih.IssueId)
+                .OnDelete(DeleteBehavior.Cascade);
+
+            builder.Entity<IssueHistory>()
+                .HasOne(ih => ih.User)
+                .WithMany()
+                .HasForeignKey(ih => ih.UserId)
                 .OnDelete(DeleteBehavior.Restrict);
         }
     }

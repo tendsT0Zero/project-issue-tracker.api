@@ -30,6 +30,7 @@ namespace ProjectIssueTracker.api.Data
                 superAdminUser = new AppUser
                 {
                     UserName = "superadmin",
+                    FullName = "System Super Admin",
                     Email = superAdminEmail,
                     EmployeeId = 1,
                     TelegramUsername = "superadmin",
