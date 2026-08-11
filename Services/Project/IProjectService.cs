@@ -7,5 +7,6 @@ namespace ProjectIssueTracker.api.Services.Project
     {
         Task<Models.Project?> CreateProjectAsync(CreateProjectDto dto, int creatorUserId);
         Task<IEnumerable<ProjectDto>> GetUserProjectsAsync(int userId, string roleFilter);
+        Task<IEnumerable<ProjectMemberDto>> GetProjectMembersAsync(int projectId);
     }
 }

@@ -21,7 +21,7 @@ namespace ProjectIssueTracker.api.Services.Project
         {
             var project = new Models.Project
             {
-                Name = dto.Name,
+                Title = dto.Name,
                 Description = dto.Description
             };
 
@@ -63,12 +63,28 @@ namespace ProjectIssueTracker.api.Services.Project
             var projects = await query.Select(upr => new ProjectDto
             {
                 Id = upr.Project!.Id,
-                Title = upr.Project.Name,
+                Title = upr.Project.Title,
                 Description = upr.Project.Description,
                 UserRole = upr.Role!.Name ?? string.Empty
             }).ToListAsync();
 
             return projects;
+        }
+
+        public async Task<IEnumerable<ProjectMemberDto>> GetProjectMembersAsync(int projectId)
+        {
+            return await _context.UserProjectRoles
+                .Include(upr => upr.AppUser)
+                .Include(upr => upr.Role)
+                .Where(upr => upr.ProjectId == projectId)
+                .Select(upr => new ProjectMemberDto
+                {
+                    Id = upr.AppUser!.Id,
+                    UserName = upr.AppUser.UserName ?? string.Empty,
+                    FullName = upr.AppUser.FullName ?? string.Empty,
+                    Role = upr.Role!.Name ?? string.Empty
+                })
+                .ToListAsync();
         }
     }
 }

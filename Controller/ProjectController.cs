@@ -54,5 +54,14 @@ namespace ProjectIssueTracker.api.Controller
             var projects = await _projectService.GetUserProjectsAsync(userId, filter);
             return Ok(projects);
         }
+
+        [HttpGet("{projectId}/members")]
+        public async Task<IActionResult> GetProjectMembers(int projectId)
+        {
+            if (projectId <= 0) return BadRequest("Invalid project ID.");
+
+            var members = await _projectService.GetProjectMembersAsync(projectId);
+            return Ok(members);
+        }
     }
 }
